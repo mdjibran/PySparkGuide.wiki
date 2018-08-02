@@ -39,9 +39,56 @@ Actions
 ***
 # Content
 ## Transformations
-### map()
+### 1. map()
 
-**Purpose:** 
+**Purpose:**
+
+**Syntax:** 
+
+**Input/Output:** 
+
+**USE when:** 
+
+**NOT to USE when:**
+
+**Example:**
+```python
+text = sc.textFile('/data/sample.csv')
+text.first()
+```
+
+### 2. filter()
+
+**Purpose:** To obtain a subset of records from a RDD
+
+**Syntax:** 
+` RDD.filter(lambda i: condition) `
+` RDD.filter(func) `
+
+**Input/Output:** Condition or function/RDD
+
+**USE when:** A large dataset is to be filtered into smaller chunks based on certain criteria
+
+**NOT to USE when:**
+
+**Example:**
+```python
+# 1
+nums = sc.parallelize([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+RDD = nums.filter(lambda x: x % 2 == 0)
+RDD.take(2)
+
+# 2
+def Func(x):
+  if x%2 == 0:
+    return true
+  else
+    return false
+
+nums = sc.parallelize([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+RDD = nums.filter(Func)
+RDD.take(2)
+```
 
 ## Actions
 ### 1. reduce()
