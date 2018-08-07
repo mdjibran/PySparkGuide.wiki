@@ -89,6 +89,82 @@ nums = sc.parallelize([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 RDD = nums.filter(Func)
 RDD.take(2)
 ```
+### reduceByKey()
+
+**Purpose:**
+
+**Syntax:** 
+
+**Input/Output:** 
+
+**USE when:** 
+
+**NOT to USE when:**
+
+**Example:**
+```python
+orderItems = sc.textFile("/data/data-master/retail_db/order_items")
+orderItemsMap = orderItems.map(lambda i: (int(i.split(',')[1]), float(i.split(',')[4])))
+orderItemsSubTotal = orderItemsMap.reduceByKey(lambda x, y: x + y)
+
+Get minimum value
+orderItemsSubTotal = orderItemsMap.reduceByKey(lambda x, y: x if(x < y) else y)
+```
+### aggregateByKey()
+
+**Purpose:**
+
+**Syntax:** 
+
+**Input/Output:** 
+
+**USE when:** 
+
+**NOT to USE when:**
+
+**Example:**
+```python
+orderItems = sc.textFile("/data/data-master/retail_db/order_items")
+orderItemsMap = orderItems.map(lambda x: (int(x.split(',')[1]), float(x.split(',')[4]) ))
+orderGroupedCount = orderItemsMap.aggregateByKey((0.0, 0),
+lambda x,y: (x[0]+y, x[1]+1),
+lambda x,y: (x[0]+y[0], x[1]+y[1])
+)
+```
+
+### sortByKey()
+
+**Purpose:**
+
+**Syntax:** 
+
+**Input/Output:** 
+
+**USE when:** 
+
+**NOT to USE when:**
+
+**Example:**
+```python
+products = sc.textFile("/data/data-master/retail_db/products")
+productsMap = products.map(lambda x: (float(x.split(',')[4]) if x.split(',')[4] !='' else float(x.split(',')[5] ), x.split(',')[2]))
+sortedProducts = productsMap.sortByKey()
+)
+
+# Sort data by product category  and then by product price descending - sortByKey
+products = sc.textFile("/data/data-master/retail_db/products")
+productsMap = products\
+.filter(lambda x: x.split(',')[4] != '')\
+.map(lambda x: ((int(x.split(',')[1]), float(x.split(',')[4] )), x.split(',')[2] ))\
+.sortByKey()
+
+# To get orderby key (x,y) where x is ascending and y is descending 
+products = sc.textFile("/data/data-master/retail_db/products")
+productsMap = products\
+.filter(lambda x: x.split(',')[4] != '')\
+.map(lambda x: ((int(x.split(',')[1]), -float(x.split(',')[4] )), x.split(',')[2] ))\
+.sortByKey()
+```
 
 ## Actions
 ### 1. reduce()
@@ -163,4 +239,46 @@ text.first()
 ```python
 text = sc.textFile('/data/sample.csv')
 for i in text.take(10): print i
+```
+
+### 5. top()
+
+**Purpose:** 
+
+**Syntax:** 
+
+**Input/Output:** 
+
+**USE when:** 
+
+**NOT to USE when:**
+
+**Example:**
+```python
+# Get Top records - top, takeOrdered
+filteredProducts = products.filter(lambda x: x.split(',')[4] != '' )
+topProducts = filteredProducts.top(5, key=lambda x: float(x.split(',')[4] ))
+# above is similar as writing below statement with takeOrdered
+takeOrderedProducts = filteredProducts.takeOrdered(5, key=lambda x: -float(x.split(',')[4] ))
+```
+
+### 5. takeOrdered()
+
+**Purpose:** 
+
+**Syntax:** 
+
+**Input/Output:** 
+
+**USE when:** 
+
+**NOT to USE when:**
+
+**Example:**
+```python
+# Get Top records - top, takeOrdered
+filteredProducts = products.filter(lambda x: x.split(',')[4] != '' )
+topProducts = filteredProducts.top(5, key=lambda x: float(x.split(',')[4] ))
+# above is similar as writing below statement with takeOrdered
+takeOrderedProducts = filteredProducts.takeOrdered(5, key=lambda x: -float(x.split(',')[4] ))
 ```
